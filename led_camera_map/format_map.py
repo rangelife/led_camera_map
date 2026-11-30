@@ -1,4 +1,5 @@
 import json
+import os
 
 
 def flatten_2d_map(positions: list[tuple[int, int]]):
@@ -50,7 +51,9 @@ def save_wled_json(name, ledmap, width, height):
 
     print("Generated out/" + name + ".json")
 
-    with open("out/" + name + ".json", "w", encoding="utf8") as outfile:
+    filename = "out/" + name + ".json"
+    os.makedirs(os.path.dirname(filename), exist_ok=True)
+    with open(filename, "w", encoding="utf8") as outfile:
         json.dump(ledmap_json, outfile, separators=(",", ":"))
 
     return ledmap_json

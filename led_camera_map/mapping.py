@@ -6,7 +6,9 @@ import concurrent.futures
 from contextlib import suppress
 from led_camera_map import camera, format_map, led_control_artnet, led_control_wled
 
-WLED_IP = "wled.local"
+import os
+
+WLED_IP = os.environ.get('WLED_IP', "wled.local")
 LED_MAP_OUTPUT_NAME = "ledmap2"
 CAMERA_ID = 0
 
@@ -70,6 +72,9 @@ async def run_mapping_task(brightness, threshold, num_leds):
 
 
 async def main():
+
+    led_control_wled.unlock_pin(WLED_IP, os.environ['WLED_PIN'])
+
     print("Getting number of LEDs from WLED")
     print("If this is a different number than you expected, go to 2D configuration")
     print("and make sure your width is the number of LEDs and the height is 2.")

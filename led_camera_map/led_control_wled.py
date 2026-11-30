@@ -15,7 +15,8 @@ def get_full_state(wled_ip):
 
 def get_led_count(wled_ip):
     info = get_full_info(wled_ip)
-    num_leds = info["leds"]["countP"]
+    print(info["leds"])
+    num_leds = info["leds"]["count"]
     assert isinstance(num_leds, int)
     return num_leds
 
@@ -48,17 +49,18 @@ def upload_ledmap(wled_ip, ledmap_name):
         "data": (
             "/" + ledmap_name + ".json",  # WLED requires filename to start with /
             open("out/" + ledmap_name + ".json", "rb"),  # Json was written to a file
-            "text/json",
-            {
-                "Content-Type": "text/json",
-                "Content-Disposition": 'form-data; name="data"; filename="/'
-                + ledmap_name
-                + '.json"',
-            },
+            "application/json",
+            # "text/json",
+            # {
+            #     "Content-Type": "text/json",
+            #     "Content-Disposition": 'form-data; name="data"; filename="/'
+            #     + ledmap_name
+            #     + '.json"',
+            # },
         )
     }
 
-    response = requests.post(f"http://{wled_ip}/edit", files=files, timeout=5)
+    response = requests.post(f"http://{wled_ip}/upload", files=files, timeout=5)
 
     print("Upload response ", response.text)
     assert response.status_code == 200
@@ -137,3 +139,7 @@ def apply_ledmap(wled_ip, ledmap_name):
     if state["ledmap"] != ledmap_id:
         print("LEDmap not set properly")
     return ledmap_id
+
+def unlock_pin(wled_ip, pin):
+    unlock_res = requests.post(f"http://{wled_ip}/settings/sec", data={"PIN": pin})
+    unlock_res.raise_for_status()
